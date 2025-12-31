@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import './ProductCard.css';
 
-const ProductCard = ({ product, onUpdate, onDelete }) => {
+const ProductCard = ({ product, onUpdate, onDelete, userRole }) => {
     const [quantity, setQuantity] = useState(product.quantity);
     const [isUpdating, setIsUpdating] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -20,7 +20,12 @@ const ProductCard = ({ product, onUpdate, onDelete }) => {
         try {
             const response = await axios.put(
                 `http://localhost:5000/api/product/update/${product._id}`,
-                { quantity: parseInt(quantity) }
+                { quantity: parseInt(quantity) },
+                {
+                    headers: {
+                        'role': userRole
+                    }
+                }
             );
 
             if (response.data.success) {
@@ -52,7 +57,12 @@ const ProductCard = ({ product, onUpdate, onDelete }) => {
 
         try {
             const response = await axios.delete(
-                `http://localhost:5000/api/product/delete/${product._id}`
+                `http://localhost:5000/api/product/delete/${product._id}`,
+                {
+                    headers: {
+                        'role': userRole
+                    }
+                }
             );
 
             if (response.data.success) {
@@ -88,34 +98,37 @@ const ProductCard = ({ product, onUpdate, onDelete }) => {
                 </p>
             </div>
 
-            <div className="update-section">
-                <label htmlFor={`qty-${product._id}`}>Update Stock:</label>
-                <div className="update-controls">
-                    <input
-                        id={`qty-${product._id}`}
-                        type="number"
-                        min="0"
-                        value={quantity}
-                        onChange={(e) => setQuantity(e.target.value)}
-                        disabled={isUpdating}
-                    />
-                    <button
-                        onClick={handleUpdateStock}
-                        disabled={isUpdating || isDeleting}
-                        className="update-btn"
-                    >
-                        {isUpdating ? 'Updating...' : 'Update'}
-                    </button>
-                    <button
-                        onClick={handleDelete}
-                        disabled={isDeleting || isUpdating}
-                        className="delete-btn"
-                    >
-                        {isDeleting ? 'Deleting...' : 'Delete'}
-                    </button>
+            {/* Only show update/delete controls for admin users */}
+            {userRole === 'admin' && (
+                <div className="update-section">
+                    <label htmlFor={`qty-${product._id}`}>Update Stock:</label>
+                    <div className="update-controls">
+                        <input
+                            id={`qty-${product._id}`}
+                            type="number"
+                            min="0"
+                            value={quantity}
+                            onChange={(e) => setQuantity(e.target.value)}
+                            disabled={isUpdating}
+                        />
+                        <button
+                            onClick={handleUpdateStock}
+                            disabled={isUpdating || isDeleting}
+                            className="update-btn"
+                        >
+                            {isUpdating ? 'Updating...' : 'Update'}
+                        </button>
+                        <button
+                            onClick={handleDelete}
+                            disabled={isDeleting || isUpdating}
+                            className="delete-btn"
+                        >
+                            {isDeleting ? 'Deleting...' : 'Delete'}
+                        </button>
+                    </div>
+                    {error && <p className="error-message">{error}</p>}
                 </div>
-                {error && <p className="error-message">{error}</p>}
-            </div>
+            )}
         </div>
     );
 };

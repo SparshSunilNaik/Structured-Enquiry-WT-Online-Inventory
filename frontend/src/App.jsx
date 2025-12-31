@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import Login from './components/Login';
 import ProductForm from './components/ProductForm';
 import ProductList from './components/ProductList';
 import './App.css';
@@ -8,6 +9,23 @@ function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Authentication state
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [userEmail, setUserEmail] = useState('');
+
+  // Check if user is already logged in (from localStorage)
+  useEffect(() => {
+    const savedRole = localStorage.getItem('userRole');
+    const savedEmail = localStorage.getItem('userEmail');
+
+    if (savedRole && savedEmail) {
+      setIsLoggedIn(true);
+      setUserRole(savedRole);
+      setUserEmail(savedEmail);
+    }
+  }, []);
 
   const fetchProducts = async () => {
     try {
@@ -27,8 +45,25 @@ function App() {
   };
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    if (isLoggedIn) {
+      fetchProducts();
+    }
+  }, [isLoggedIn]);
+
+  const handleLoginSuccess = (role, email) => {
+    setIsLoggedIn(true);
+    setUserRole(role);
+    setUserEmail(email);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userEmail');
+    setIsLoggedIn(false);
+    setUserRole('');
+    setUserEmail('');
+    setProducts([]);
+  };
 
   const handleProductAdded = () => {
     fetchProducts();
@@ -45,21 +80,40 @@ function App() {
     );
   };
 
+  // Show login page if not logged in
+  if (!isLoggedIn) {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
+  }
+
+  // Show inventory page if logged in
   return (
     <div className="app">
       <header className="app-header">
-        <h1>📦 Inventory Management System</h1>
-        <p>Manage your products efficiently</p>
+        <div>
+          <h1>📦 Inventory Management System</h1>
+          <p>Manage your products efficiently</p>
+        </div>
+        <div className="user-info">
+          <span className="user-role">
+            {userRole === 'admin' ? '👨‍💼 Admin' : '👤 User'}: {userEmail}
+          </span>
+          <button onClick={handleLogout} className="logout-button">
+            Logout
+          </button>
+        </div>
       </header>
 
       <main className="app-main">
-        <ProductForm onProductAdded={handleProductAdded} />
+        {userRole === 'admin' && (
+          <ProductForm onProductAdded={handleProductAdded} userRole={userRole} />
+        )}
         <ProductList
           products={products}
           loading={loading}
           error={error}
           onUpdate={handleProductUpdate}
           onDelete={handleProductDelete}
+          userRole={userRole}
         />
       </main>
 

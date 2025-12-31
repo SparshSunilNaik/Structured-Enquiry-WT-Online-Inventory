@@ -2,7 +2,7 @@ import React from 'react';
 import ProductCard from './ProductCard';
 import './ProductList.css';
 
-const ProductList = ({ products, loading, error, onUpdate, onDelete }) => {
+const ProductList = ({ products, loading, error, onUpdate, onDelete, userRole }) => {
     if (loading) {
         return (
             <div className="loading-container">
@@ -38,6 +38,7 @@ const ProductList = ({ products, loading, error, onUpdate, onDelete }) => {
                         product={product}
                         onUpdate={onUpdate}
                         onDelete={onDelete}
+                        userRole={userRole}
                     />
                 ))}
             </div>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import './ProductForm.css';
 
-const ProductForm = ({ onProductAdded }) => {
+const ProductForm = ({ onProductAdded, userRole }) => {
     const [formData, setFormData] = useState({
         name: '',
         category: '',
@@ -51,6 +51,10 @@ const ProductForm = ({ onProductAdded }) => {
                 category: formData.category,
                 price: parseFloat(formData.price),
                 quantity: parseInt(formData.quantity)
+            }, {
+                headers: {
+                    'role': userRole
+                }
             });
 
             if (response.data.success) {
