@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Inventory</title>
+  <meta name="description" content="A MERN inventory manager with admin and user roles. Try a working copy in your browser, read the API, follow a request through all three validation layers, and run it locally.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" id="favicon">
+  <link rel="alternate icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("inv-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Work+Sans:wght@400;500;600&family=Inconsolata:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Online Inventory, back to top"><img src="favicon.svg" alt=""><span>Online Inventory</span></a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#try">Try it</a>
+        <a href="#api">API</a>
+        <a href="#flow">Validation</a>
+        <a href="#run">Run it</a>
+        <a href="#notes">Notes</a>
+      </nav>
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/SparshSunilNaik/Structured-Enquiry-WT-Online-Inventory" aria-label="Source on GitHub" title="Source on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="tagline"><span class="stripe" aria-hidden="true"></span>MERN stack inventory manager</p>
+        <h1>Count it. Shelve it. <span class="hl">Know when it runs out.</span></h1>
+        <p class="lede">Products with a name, category, price and stock count. Admins add, restock and delete; users look. Every card says whether it is in stock, running low, or gone, and the API refuses bad numbers at three separate checkpoints.</p>
+        <div class="actions"><a class="btn primary" href="#try">Try it in the browser</a><a class="btn" href="#run">Run it locally</a></div>
+        <dl class="specs">
+          <div><dt>Front end</dt><dd>React 19, Vite, Axios</dd></div>
+          <div><dt>API</dt><dd>Express 5</dd></div>
+          <div><dt>Data</dt><dd>MongoDB, Mongoose 9</dd></div>
+        </dl>
+      </div>
+      <div class="rack" aria-hidden="true">
+        <div class="shelf">
+          <div class="box b1"><span class="lbl">Laptop<em>50</em></span></div>
+          <div class="box b2"><span class="lbl">Monitor<em>18</em></span></div>
+          <div class="box b3 tall"><span class="lbl">Lamp<em>12</em></span></div>
+        </div>
+        <div class="shelf">
+          <div class="box b4 live" id="live-box"><span class="lbl">Wireless Mouse<em id="live-qty">12</em></span><span class="badge in" id="live-badge">In Stock</span></div>
+          <div class="box b5"><span class="lbl">Keyboard<em>7</em></span><span class="badge low">Low Stock</span></div>
+        </div>
+        <div class="shelf">
+          <div class="box empty"><span class="lbl">Office Chair<em>0</em></span><span class="badge out">Out of Stock</span></div>
+          <div class="box b6"><span class="lbl">Paper, A4<em>40</em></span></div>
+          <div class="box b7 small"><span class="lbl">Cables<em>26</em></span></div>
+        </div>
+        <div class="legs"><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="block wrap" id="try">
+      <div class="sec-head">
+        <span class="aisle">Aisle 01</span>
+        <h2>Try the app, right here</h2>
+        <p>A working copy of the React app with the API's rules running in your browser instead of on Express and MongoDB. Same accounts, same checks, same messages. Every call it makes shows up on the receipt roll beside it. Products are kept in this browser only.</p>
+      </div>
+      <div class="demo">
+        <div class="appwin">
+          <div class="appbar"><i></i><i></i><i></i><span>localhost:5173</span></div>
+          <div class="appbody" id="app"></div>
+        </div>
+        <div class="roll">
+          <div class="roll-head"><span>Network</span><button class="btn tiny" id="clear-log" type="button">Clear</button></div>
+          <div class="receipts" id="log" aria-live="polite"><p class="empty-log">Requests to localhost:5000 will print here.</p></div>
+        </div>
+      </div>
+      <p class="fine">Signed-in state is saved the way the app saves it, in <code>localStorage</code> as <code>userRole</code> and <code>userEmail</code>. <button class="linkish" id="reset-demo" type="button">Restock the demo from scratch</button></p>
+    </section>
+
+    <section class="block wrap" id="api">
+      <div class="sec-head">
+        <span class="aisle">Aisle 02</span>
+        <h2>The API desk</h2>
+        <p>Five endpoints on <code>http://localhost:5000/api</code>. Write operations check for a <code>role</code> header first; every response carries <code>success</code> and a <code>message</code> or <code>data</code>.</p>
+      </div>
+      <div class="desk" id="desk"></div>
+    </section>
+
+    <section class="block wrap" id="flow">
+      <div class="sec-head">
+        <span class="aisle">Aisle 03</span>
+        <h2>Where does a bad number stop?</h2>
+        <p>Validation happens in the form, in the controller and in the Mongoose schema. Pick an input and watch how far it gets before something says no.</p>
+      </div>
+      <div class="flow">
+        <div class="cases" id="cases" role="tablist" aria-label="Inputs to test"></div>
+        <div class="lane">
+          <ol class="stages" id="stages"></ol>
+          <div class="verdict" id="verdict" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block wrap" id="run">
+      <div class="sec-head">
+        <span class="aisle">Aisle 04</span>
+        <h2>Run it locally</h2>
+        <p>Node.js 14 or newer and MongoDB 4.4 or newer. Three terminals: the database, the API, and the React app.</p>
+      </div>
+      <ol class="runsteps">
+        <li><span class="n">1</span><div><h3>Start MongoDB</h3><p>It must listen on <code>127.0.0.1:27017</code>; the API exits if it cannot connect.</p><div class="cmd"><pre>net start MongoDB</pre><button class="copy" type="button">Copy</button></div></div></li>
+        <li><span class="n">2</span><div><h3>Start the API</h3><p>Prints the database name and listens on port 5000.</p><div class="cmd"><pre>cd backend
+npm install
+npm run dev</pre><button class="copy" type="button">Copy</button></div></div></li>
+        <li><span class="n">3</span><div><h3>Start the React app</h3><p>Opens on port 5173. Sign in with one of the demo accounts shown on its login page.</p><div class="cmd"><pre>cd frontend
+npm install
+npm run dev</pre><button class="copy" type="button">Copy</button></div></div></li>
+      </ol>
+    </section>
+
+    <section class="block wrap" id="notes">
+      <div class="sec-head">
+        <span class="aisle">Aisle 05</span>
+        <h2>Caution tags</h2>
+        <p>Found while reading the code. Fine for a class project; worth fixing before anything real is stored in it.</p>
+      </div>
+      <div class="notes">
+        <article class="tag-card hot">
+          <h3>The admin check trusts the caller</h3>
+          <p><code>requireAdmin</code> only reads a <code>role</code> header, and the browser is what sends it. Anyone can skip the login and send <code>role: admin</code> themselves. Try it against the demo above:</p>
+          <div class="forge">
+            <pre id="forge-cmd"></pre>
+            <button class="btn small primary" id="forge" type="button">Send it, not logged in</button>
+          </div>
+          <pre class="forge-out" id="forge-out" hidden></pre>
+          <p class="fix"><b>Fix:</b> have <code>/login</code> issue a signed token (a JWT or a session cookie) and check that on the server instead of a header the client chooses.</p>
+        </article>
+        <article class="tag-card">
+          <h3>Passwords live in the source</h3>
+          <p>Both accounts and their passwords are a plain array in <code>routes/authRoutes.js</code>, and the login page prints them as demo credentials. Store users in MongoDB with hashed passwords (bcrypt) for anything beyond a demo.</p>
+        </article>
+        <article class="tag-card">
+          <h3>The product list is open</h3>
+          <p>The route comment says <code>GET /products</code> is for logged-in users, but no middleware is attached, so anyone who can reach port 5000 can read the inventory.</p>
+        </article>
+        <article class="tag-card">
+          <h3>test-api.ps1 now gets 401</h3>
+          <p>The script was written before the login commit and sends no <code>role</code> header, so every add it makes is refused with "Authentication required". Adding <code>"role" = "admin"</code> to its headers brings it back.</p>
+        </article>
+        <article class="tag-card">
+          <h3>node_modules is committed</h3>
+          <p><code>backend/node_modules</code> is in the repository, 1,762 files of it. A <code>.gitignore</code> entry and <code>git rm -r --cached backend/node_modules</code> would shrink every clone.</p>
+        </article>
+        <article class="tag-card">
+          <h3>Quantity 2.5 becomes 2</h3>
+          <p>The form runs the quantity through <code>parseInt</code>, so a typed 2.5 is saved as 2 with no warning. The schema would have rejected it; the form never lets it get there. See it in Aisle 03.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span><a href="https://github.com/SparshSunilNaik/Structured-Enquiry-WT-Online-Inventory">Structured-Enquiry-WT-Online-Inventory</a> by Sparsh Sunil Naik.</span>
+      <span>The demo on this page re-creates the API's rules in the browser; it does not talk to a server.</span>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+</body>
+</html>
